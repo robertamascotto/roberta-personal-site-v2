@@ -32,8 +32,28 @@
 .ed-blk.drag {
   cursor: grabbing;
 }
-.ed-blk.fit {
+.ed-blk.fit,
+.ed-blk.frame {
   cursor: default;
+}
+/* one large photo and two stacked on its right */
+.ed-frame {
+  display: grid;
+  grid-template-columns: 739fr 355fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+  height: 100%;
+}
+.ed-frame .ed-tile:first-child {
+  grid-row: 1 / 3;
+}
+/* which part of the large photo shows: she is to the left of the frame */
+.ed-crop {
+  position: absolute;
+  left: -48.85%;
+  top: -1%;
+  width: 148.85%;
+  aspect-ratio: 5184 / 3455;
 }
 .ed-rows {
   display: grid;

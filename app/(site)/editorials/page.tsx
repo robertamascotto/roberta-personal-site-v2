@@ -38,20 +38,6 @@ export default async function EditorialsPage() {
           };
         });
 
-        // optional tall photos made for phones: when a shoot has them, phones show those instead
-        const mFrames = (editorial.mobileGallery ?? []).filter((f) => f.image);
-        const mobilePhotos: RectPhoto[] | undefined = mFrames.length
-          ? mFrames.map((f, i) => {
-              const dims = imageDimensions(f.image);
-              return {
-                src: urlFor(f.image).url(),
-                alt: `${editorial.title}, photo ${i + 1} of ${mFrames.length}`,
-                focal: focalPoint(f.image),
-                ar: dims ? dims.w / dims.h : 2 / 3,
-              };
-            })
-          : undefined;
-
         const plan = EDITORIAL_PLAN[editorial.slug] ?? { mode: "scroll" as const };
         // hand-picked rows only apply while the shoot still has the photos they were made for
         const rows = plan.rows && plan.photoCount === total ? plan.rows : undefined;
@@ -64,7 +50,6 @@ export default async function EditorialsPage() {
             title={editorial.title}
             description={editorial.description || undefined}
             photos={photos}
-            mobilePhotos={mobilePhotos}
             mode={plan.mode}
             pick={pick}
             pos={plan.pos}

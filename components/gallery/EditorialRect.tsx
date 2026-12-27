@@ -3,22 +3,17 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import type { EditorialMode } from "@/lib/editorialLayout";
-import { usePhotoViewer, type CollagePhoto } from "./PhotoViewer";
+import { usePhotoStack, type StackPhoto } from "./PhotoStack";
 import "./editorial-collage.css";
 import "./editorial-rect.css";
 
-export interface RectPhoto extends CollagePhoto {
-  /** width / height of the photo */
-  ar: number;
-}
+export type RectPhoto = StackPhoto;
 
 interface Props {
   slug: string;
   title: string;
   description?: string;
   photos: RectPhoto[];
-  /** tall photos made for phones; when present, phones show these (a tall card + their own viewer) */
-  mobilePhotos?: RectPhoto[];
   mode: EditorialMode;
   pick?: number;
   pos?: string;
@@ -67,22 +62,15 @@ function greedyRows(photos: RectPhoto[], indexes: number[]): number[][] {
   return rows.map((r) => r.items);
 }
 
-export default function EditorialRect({ slug, title, description, photos, mobilePhotos, mode, pick = 0, pos, rows }: Props) {
-  const { openAt, warm, viewer } = usePhotoViewer(title, photos);
-  const mobile = usePhotoViewer(title, mobilePhotos ?? photos);
-  const hasMobile = !!mobilePhotos?.length;
-  // The preview on the page is the same everywhere; only what opens full screen differs: on a phone, a shoot that has
-  // tall phone photos opens those (in the order Roberta set), otherwise the normal photos.
-  const onPhone = () => hasMobile && typeof window !== "undefined" && window.matchMedia("(max-width: 700px)").matches;
-  const open = (i: number, el: HTMLElement) => (onPhone() ? mobile.openAt(0, el) : openAt(i, el));
-  const heat = (i: number) => (onPhone() ? mobile.warm(0) : warm(i));
+export default function EditorialRect({ slug, title, description, photos, mode, pick = 0, pos, rows }: Props) {
+  const { openAt: open, warm: heat, viewer } = usePhotoStack(title, photos);
   const blockRef = useRef<HTMLDivElement>(null);
   const count = photos.length;
 
   // drag with the mouse to move sideways (touch and trackpads already scroll)
   useEffect(() => {
     const el = blockRef.current;
-    if (!el || mode === "fit") return;
+    if (!el || mode === "fit" || mode === "frame") return;
     let down = false;
     let startX = 0;
     let startLeft = 0;
@@ -165,7 +153,28 @@ export default function EditorialRect({ slug, title, description, photos, mobile
 
   const small = "(min-width: 1001px) 420px, 60vw";
   let body: React.ReactNode;
-  if (mode === "single") {
+  if (mode === "frame" && count >= 3) {
+    // Bloom in the Dark, as she framed it: the first photo large, the next two stacked on its right
+    body = (
+      <div className="ed-frame">
+        <button
+          type="button"
+          className="ec-tile ed-tile"
+          aria-label={`Open photo 1 of ${count}: ${title}`}
+          onClick={(e) => open(0, e.currentTarget)}
+          onPointerEnter={() => heat(0)}
+          onFocus={() => heat(0)}
+          onTouchStart={() => heat(0)}
+        >
+          <span className="ed-crop">
+            <Image src={photos[0].src} alt={photos[0].alt} fill sizes="(min-width: 1001px) 1100px, 150vw" className="object-cover" />
+          </span>
+        </button>
+        {tile(1, "", {}, small, "0% 50%")}
+        {tile(2, "", {}, small, "0% 50%")}
+      </div>
+    );
+  } else if (mode === "single") {
     const bigIndex = pick >= 0 && pick < count ? pick : 0;
     const rest = photos.map((_, i) => i).filter((i) => i !== bigIndex);
     const grp = greedyRows(photos, rest);
@@ -232,7 +241,6 @@ export default function EditorialRect({ slug, title, description, photos, mobile
         </div>
       )}
       {viewer}
-      {mobile.viewer}
     </section>
   );
 }

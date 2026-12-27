@@ -69,7 +69,7 @@ export default defineType({
       type: "array",
       of: [{ type: "imageWithAspect" }],
       description:
-        "Optional. Tall photos (2:3 or 4:5) used ONLY on phones: the first one is the shoot's card on the Editorials page, and they are what opens when you tap it. Leave empty and phones show the normal photos.",
+        "Not shown on the site at the moment: phones show the same photos as computers, so horizontal ones stay horizontal. Kept here in case they are wanted again.",
       group: "gallery",
     }),
     defineField({
