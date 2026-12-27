@@ -6,6 +6,7 @@ import "../globals.css";
 import Navigation from "@/components/Navigation";
 import DateStamp from "@/components/DateStamp";
 import SiteFooter from "@/components/SiteFooter";
+import Clarity from "@/components/Clarity";
 import { getSiteConfigSafe } from "@/studio/lib/helpers";
 import { SITE_URL, SITE_NAME, HOME_TITLE, HOME_DESCRIPTION } from "@/lib/constants";
 
@@ -124,6 +125,7 @@ export default async function SiteLayout({
         </main>
         <SiteFooter email={siteConfig?.email || undefined} socials={siteConfig?.socialLinks || undefined} />
         <DateStamp />
+        {!isPreview && <Clarity />}
       </body>
     </html>
   );

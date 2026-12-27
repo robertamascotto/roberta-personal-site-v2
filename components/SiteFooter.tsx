@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import "./site-footer.css";
 
@@ -25,6 +26,7 @@ export default function SiteFooter({ email, socials }: { email?: string; socials
           </a>
         ))}
         {email && <a href={`mailto:${email}`}>Email</a>}
+        <Link href="/privacy">Privacy</Link>
       </span>
     </footer>
   );

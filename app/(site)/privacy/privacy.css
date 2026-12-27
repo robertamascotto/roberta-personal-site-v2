@@ -1,0 +1,48 @@
+.pv-page {
+  padding: 90px 44px 120px;
+  min-height: 70vh;
+}
+.pv-h1 {
+  font-family: var(--font-title);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: var(--t-l);
+  line-height: 0.88;
+  margin: 0 0 14px;
+}
+.pv-page h2 {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  margin: 36px 0 12px;
+}
+.pv-page .pv-date {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 30px;
+}
+.pv-page p {
+  font-size: 15px;
+  line-height: 25px;
+  max-width: 60ch;
+  color: rgba(255, 255, 255, 0.72);
+  margin: 0 0 18px;
+}
+.pv-page a {
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.pv-page a:hover {
+  color: var(--color-hv, #c4453a);
+}
+@media (max-width: 1000px) {
+  .pv-page {
+    padding: 90px 20px 100px;
+  }
+}

@@ -95,7 +95,7 @@ export default function ContactPageClient({ siteConfig }: ContactPageClientProps
         <p className="ct-intro">{defaults.intro}</p>
 
         <div className="ct-cols">
-          <form onSubmit={handleSubmit} className="ct-form">
+          <form onSubmit={handleSubmit} className="ct-form" data-clarity-mask="true">
             <label>
               <span className="ct-label">{formLabels.name}</span>
               <input type="text" name="name" required placeholder={formPlaceholders.name} />
