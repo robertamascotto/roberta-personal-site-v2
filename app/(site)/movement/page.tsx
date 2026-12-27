@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { draftMode } from "next/headers";
 import { getMovementPage, safeFetch } from "@/studio/lib/helpers";
-import type { Clip } from "@/components/movement/MovementCinema";
 import type { BoardSection, Film } from "@/components/movement/MovementBoard";
 import MovementView from "@/components/movement/MovementView";
 import measured from "@/lib/movementClips.json";
+import stills from "@/lib/movementStills.json";
 import { MOVEMENT_FRAMING } from "@/lib/movementFraming";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const hashOf = (url: string) => url.split("/").pop()?.replace(/\.mp4$/, "") ?? "";
 
 /** running time and shape of a clip, measured ahead of time (scripts/build-movement-thumbs.mjs); missing for a brand new video */
-const measure = (url: string): Pick<Clip, "duration" | "aspect"> => {
+const measure = (url: string): Pick<Film, "duration" | "aspect"> => {
   const m = (measured as Record<string, { d: number; ar: number }>)[hashOf(url)];
   return m ? { duration: m.d, aspect: m.ar } : {};
 };
@@ -27,11 +27,11 @@ export default async function MovementPage() {
   const { isEnabled: isPreview } = await draftMode();
   const page = await safeFetch(getMovementPage(isPreview), null);
 
-  // the reel first, then every section's videos in order: this is the order along the timeline
-  const clips: Clip[] = [];
+  // every video with its words, for screen readers and search engines
+  const clips: { url: string; name: string; caption: string; group: string }[] = [];
   const reel = page?.featuredReel;
   if (reel?.videoUrl) {
-    clips.push({ url: reel.videoUrl, name: reel.title, caption: reel.blurb ?? "", group: "Movement", ...measure(reel.videoUrl) });
+    clips.push({ url: reel.videoUrl, name: reel.title, caption: reel.blurb ?? "", group: "Movement" });
   }
   for (const group of page?.videoGroups ?? []) {
     (group.videos ?? []).forEach((video, i) => {
@@ -41,14 +41,19 @@ export default async function MovementPage() {
         name: video.label || `${group.sectionLabel} ${pad(i + 1)}`,
         caption: video.caption || group.intro || "",
         group: group.sectionLabel,
-        ...measure(video.videoUrl),
       });
     });
   }
 
-  // the computer layout: the "Movement" group's video is the banner, then one block per section
+  // the layout: the "Movement" group's video is the banner, then one block per section
   type Framed = Film & { big?: boolean };
-  const film = (url: string, name: string): Framed => ({ url, name, duration: measure(url).duration, ...MOVEMENT_FRAMING[hashOf(url)] });
+  const film = (url: string, name: string): Framed => ({
+    url,
+    name,
+    ...measure(url),
+    poster: (stills as string[]).includes(hashOf(url)) ? `/movement/stills/${hashOf(url)}.jpg` : undefined,
+    ...MOVEMENT_FRAMING[hashOf(url)],
+  });
   const groups = page?.videoGroups ?? [];
   const bannerGroup = groups.find((g) => g.sectionLabel?.toLowerCase() === "movement");
   const bannerVideo = bannerGroup?.videos?.find((v) => v.videoUrl);
@@ -79,7 +84,7 @@ export default async function MovementPage() {
       {page?.heroBody && <p className="sr-only">{page.heroBody}</p>}
       {clips.length > 0 ? (
         <>
-          <MovementView clips={clips} banner={banner} sections={sections} />
+          <MovementView banner={banner} sections={sections} />
           <ul className="sr-only">
             {clips.map((clip) => (
               <li key={clip.url}>

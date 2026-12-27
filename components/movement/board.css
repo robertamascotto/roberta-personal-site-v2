@@ -28,7 +28,24 @@
 .mvb-banner {
   width: calc(100% + var(--menu-col));
   margin-left: calc(-1 * var(--menu-col));
-  height: calc(100vw / 1.9);
+  height: 78vh;
+  max-height: none;
+  margin-bottom: 0;
+}
+/* the page's name, alone on black between the banner and the first section */
+.mvb-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% + var(--menu-col));
+  height: 22vh;
+  margin: 0 0 0 calc(-1 * var(--menu-col));
+  font-family: var(--font-heading);
+  font-size: max(56px, 8vw);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
 }
 .mvb-wide > video {
   cursor: pointer;
@@ -92,7 +109,7 @@
   margin: 0 0 0.7cqw;
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: max(20px, 2.9cqw);
+  font-size: max(17px, 2.1cqw);
   line-height: 1.1;
   text-transform: uppercase;
 }

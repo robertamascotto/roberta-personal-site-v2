@@ -8,7 +8,7 @@ type Social = { platform?: string; url?: string };
 
 /**
  * One thin line at the very end of the pages you scroll (Editorials, Products, Contact): copyright and city on the
- * left, Instagram / LinkedIn / Email on the right. Not on Home (one screen), nor on Movement on a phone (full-screen film).
+ * left, Instagram / LinkedIn / Email on the right. Not on Home (one screen).
  */
 export default function SiteFooter({ email, socials }: { email?: string; socials?: Social[] }) {
   const path = usePathname();

@@ -9,6 +9,12 @@ export interface Film {
   duration?: number;
   pos?: string;
   cover?: number;
+  /** what stays in the middle on a phone, when that differs from the computer */
+  phonePos?: string;
+  /** width / height */
+  aspect?: number;
+  /** a still picture shown before the video is pressed (phones) */
+  poster?: string;
 }
 
 export type BoardSection =
@@ -19,9 +25,9 @@ export type BoardSection =
 type Bus = MutableRefObject<Set<() => void>>;
 const quiet = (bus: Bus, except: () => void) => bus.current.forEach((f) => f !== except && f());
 
-const coverOf = (f: Film) => f.cover ?? Math.round((f.duration ?? 10) * 4) / 10;
-const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const play = (v: HTMLVideoElement | null) => v?.play().catch(() => {});
+export const coverOf = (f: Film) => f.cover ?? Math.round((f.duration ?? 10) * 4) / 10;
+export const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const play = (v: HTMLVideoElement | null) => v?.play().catch(() => {});
 const toggle = (v: HTMLVideoElement) => (v.paused ? play(v) : v.pause());
 
 type AnyVideo = HTMLVideoElement & { webkitRequestFullscreen?: () => void; webkitEnterFullscreen?: () => void };
@@ -32,7 +38,7 @@ function fullscreen(v: HTMLVideoElement | null) {
   else (x.webkitRequestFullscreen ?? x.webkitEnterFullscreen)?.call(x);
 }
 
-const onActivate = (fn: () => void) => (e: KeyboardEvent) => {
+export const onActivate = (fn: () => void) => (e: KeyboardEvent) => {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
     fn();
@@ -75,12 +81,12 @@ const setSrc = (v: HTMLVideoElement | null, src: string, preload: "auto" | "meta
   }
 };
 
-const Arrows = () => (
+export const Arrows = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
     <path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5" />
   </svg>
 );
-const Speaker = ({ on }: { on: boolean }) => (
+export const Speaker = ({ on }: { on: boolean }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
     <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" />
     <path d={on ? "M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" : "M16 9l6 6M22 9l-6 6"} />
@@ -348,7 +354,7 @@ function Upright({ bus, title, text, films }: { bus: Bus; title: string; text: s
 }
 
 /**
- * Movement on a computer: a banner film across the whole window, then one screen per section. The wide videos loop
+ * Movement on a computer: a banner film across the whole window, the word MOVEMENT, then one screen per section. The wide videos loop
  * silently (click to pause); sound only comes from the speaker; the little squares wait to be pressed.
  */
 export default function MovementBoard({ banner, sections }: { banner: Film | null; sections: BoardSection[] }) {
@@ -381,7 +387,10 @@ export default function MovementBoard({ banner, sections }: { banner: Film | nul
 
   return (
     <div className="mvb">
-      <div ref={top}>{banner && <Wide bus={bus} big={banner} banner />}</div>
+      <div ref={top}>
+        {banner && <Wide bus={bus} big={banner} banner />}
+        <p className="mvb-title">Movement</p>
+      </div>
       {sections.map((s) =>
         s.kind === "wide" ? (
           <Wide key={s.title} bus={bus} title={s.title} text={s.text} big={s.big} small={s.small} />
