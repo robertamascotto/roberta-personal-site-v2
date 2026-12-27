@@ -259,6 +259,9 @@
 }
 
 /* this page has its own clock (the timecode), so the corner date stamp steps aside */
+body:has(.mv-cin) .site-footer {
+  display: none;
+}
 body:has(.mv-cin) .date-stamp {
   display: none;
 }
